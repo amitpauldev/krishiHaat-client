@@ -35,6 +35,11 @@ export const auth = betterAuth({
 				required: false,
 				input: true,
 			},
+			image: {
+				type: "string",
+				required: false,
+				input: true,
+			},
 			district: {
 				type: "string",
 				required: false,

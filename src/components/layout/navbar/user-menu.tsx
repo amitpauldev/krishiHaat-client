@@ -4,11 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -92,7 +88,11 @@ export function UserMenu() {
 			>
 				<Avatar className="size-9 ring-2 ring-brand/15 transition-shadow group-hover:ring-brand/35">
 					{user.image ? (
-						<AvatarImage src={user.image} alt={displayName} />
+						<AvatarImage
+							src={user.image}
+							alt={displayName}
+							referrerPolicy="no-referrer"
+						/>
 					) : null}
 					<AvatarFallback className="bg-brand text-xs font-semibold text-white">
 						{getInitials(displayName)}
@@ -103,11 +103,7 @@ export function UserMenu() {
 					className="size-4 text-muted-foreground transition-transform group-data-[popup-open]:rotate-180"
 				/>
 			</DropdownMenuTrigger>
-			<DropdownMenuContent
-				align="end"
-				sideOffset={10}
-				className="w-64 p-1.5"
-			>
+			<DropdownMenuContent align="end" sideOffset={10} className="w-64 p-1.5">
 				<div className="flex flex-col gap-1 px-2 py-2">
 					<div className="flex items-center gap-2">
 						<span className="truncate text-sm font-semibold">
@@ -129,16 +125,24 @@ export function UserMenu() {
 				<DropdownMenuSeparator />
 				<DropdownMenuItem
 					render={<Link href={dashboardHref} />}
-					className="gap-2 px-2 py-2"
+					className="gap-2 px-2 py-2  cursor-pointer"
 				>
 					<LayoutDashboard aria-hidden="true" />
 					Dashboard
 				</DropdownMenuItem>
 				<DropdownMenuItem
+					render={<Link href="/dashboard/profile" />}
+					className="gap-2 px-2 py-2 cursor-pointer"
+				>
+					<LayoutDashboard aria-hidden="true" />
+					Profile
+				</DropdownMenuItem>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem
 					variant="destructive"
 					disabled={signingOut}
 					onClick={handleSignOut}
-					className="gap-2 px-2 py-2"
+					className="gap-2 px-2 py-2 cursor-pointer"
 				>
 					<LogOut aria-hidden="true" />
 					{signingOut ? "Logging out..." : "Logout"}
