@@ -19,6 +19,47 @@ export const auth = betterAuth({
 				defaultValue: "user",
 				input: false,
 			},
+			accountType: {
+				type: "string",
+				required: false,
+				input: true,
+			},
+			phone: {
+				type: "string",
+				required: false,
+				input: true,
+			},
+			district: {
+				type: "string",
+				required: false,
+				input: true,
+			},
+			farmName: {
+				type: "string",
+				required: false,
+				input: true,
+			},
+		},
+	},
+	databaseHooks: {
+		user: {
+			create: {
+				before: async (user) => {
+					// Self-registration can only ever yield "user" (buyer) or
+					// "operator" (farmer group). Admin accounts are assigned
+					// internally by KrishiHaat, never through sign-up.
+					const accountType =
+						user.accountType === "operator" ? "operator" : "user";
+
+					return {
+						data: {
+							...user,
+							accountType,
+							role: accountType,
+						},
+					};
+				},
+			},
 		},
 	},
 });
