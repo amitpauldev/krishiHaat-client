@@ -18,12 +18,14 @@ import { FormField } from "@/components/shared/auth/form-field";
 import { AUTH_SELECT_TRIGGER_CLASS } from "@/components/shared/auth/auth-field-styles";
 import { BD_DISTRICTS } from "@/components/shared/auth/bd-districts";
 import { authClient } from "@/lib/authentication/auth-client";
+import { uploadToAppwrite } from "@/lib/appwrite/action";
 import {
 	normalizeRole,
 	ROLE_BADGE_STYLES,
 	ROLE_LABELS,
 } from "@/lib/authentication/roles";
 import { cn } from "@/lib/utils";
+import { compressFile } from "@/lib/appwrite/compressFile";
 
 type ProfileUser = {
 	id: string;
@@ -39,6 +41,7 @@ type ProfileUser = {
 
 const PROFILE_INPUT_CLASS =
 	"h-12 rounded-xl border-border bg-background px-4 text-base shadow-none placeholder:text-muted-foreground/60 focus-visible:border-brand focus-visible:ring-brand/20 md:text-sm";
+const MAX_PROFILE_PHOTO_SIZE = 10 * 1024 * 1024;
 
 export default function ProfilePage() {
 	const { data: session, isPending } = authClient.useSession();
@@ -63,30 +66,42 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 	const role = normalizeRole(user.role);
 	const [name, setName] = useState(user.name);
 	const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
-	const [selectedPhotoName, setSelectedPhotoName] = useState("");
+	const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
+	const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState<string | null>(null);
+	const [savedImageUrl, setSavedImageUrl] = useState(user.image ?? "");
 	const [phone, setPhone] = useState(user.phone ?? "");
 	const [district, setDistrict] = useState(user.district ?? "");
 	const [address, setAddress] = useState(user.address ?? "");
 	const [farmName, setFarmName] = useState(user.farmName ?? "");
 	const [isSaving, setIsSaving] = useState(false);
-	const photoUrl = photoPreviewUrl ?? user.image ?? undefined;
+	const photoUrl = photoPreviewUrl ?? (savedImageUrl || undefined);
 
 	useEffect(() => {
 		if (!photoPreviewUrl) return;
 		return () => URL.revokeObjectURL(photoPreviewUrl);
 	}, [photoPreviewUrl]);
 
-	const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
-		const file = event.target.files?.[0];
-		if (!file) return;
-		if (!file.type.startsWith("image/")) {
+	const handlePhotoChange = async (event: ChangeEvent<HTMLInputElement>) => {
+		const rawFile = event.target.files?.[0];
+		if (!rawFile) return;
+		if (!rawFile.type.startsWith("image/")) {
 			toast.error("Choose an image file.");
 			event.target.value = "";
 			return;
 		}
+		if (rawFile.size > MAX_PROFILE_PHOTO_SIZE) {
+			toast.error("Profile photos must be 10 MB or smaller.");
+			event.target.value = "";
+			return;
+		}
+
+		const file = await compressFile(rawFile);
+		// console.log(`Original: ${(rawFile.size / 1024 / 1024).toFixed(2)} MB`);
+		// console.log(`Compressed: ${(file.size / 1024 / 1024).toFixed(2)} MB`);
 
 		setPhotoPreviewUrl(URL.createObjectURL(file));
-		setSelectedPhotoName(file.name);
+		setSelectedPhoto(file);
+		setUploadedPhotoUrl(null);
 	};
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -103,8 +118,19 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 
 		setIsSaving(true);
 		try {
+			let uploadedImageUrl = uploadedPhotoUrl ?? undefined;
+			if (selectedPhoto && !uploadedImageUrl) {
+				const formData = new FormData();
+				formData.set("file", selectedPhoto);
+				const uploadResult = await uploadToAppwrite(formData);
+				uploadedImageUrl = uploadResult.url;
+				setUploadedPhotoUrl(uploadedImageUrl);
+			}
+			// console.log("image url", uploadedImageUrl);
+
 			const { error } = await authClient.updateUser({
 				name: name.trim(),
+				...(uploadedImageUrl ? { image: uploadedImageUrl } : {}),
 				phone: phone.trim(),
 				district,
 				address: address.trim(),
@@ -119,10 +145,19 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 				return;
 			}
 
+			if (uploadedImageUrl) {
+				setSavedImageUrl(uploadedImageUrl);
+				setPhotoPreviewUrl(null);
+				setSelectedPhoto(null);
+				setUploadedPhotoUrl(null);
+			}
 			toast.success("Profile updated successfully.");
-		} catch {
+		} catch (error) {
 			toast.error("Unable to save profile", {
-				description: "Please check your connection and try again.",
+				description:
+					error instanceof Error
+						? error.message
+						: "Please check your connection and try again.",
 			});
 		} finally {
 			setIsSaving(false);
@@ -130,7 +165,7 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 	};
 
 	return (
-		<section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm shadow-brand/5">
+		<section className="overflow-hidden max-w-4xl rounded-3xl border border-border bg-card shadow-sm shadow-brand/5">
 			<header className="border-b border-border/70 px-5 py-6 sm:px-8 sm:py-7">
 				<p className="text-xs font-bold tracking-[0.16em] text-brand uppercase">
 					Account settings
@@ -165,26 +200,30 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 							type="file"
 							accept="image/*"
 							aria-describedby="photo-help"
-							className="peer sr-only"
+							className="hidden peer"
+							disabled={isSaving}
 							onChange={handlePhotoChange}
 						/>
 						<Label
 							htmlFor="profilePhoto"
-							className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-brand/70 bg-background px-6 text-sm font-semibold text-foreground transition-colors hover:bg-brand/5 peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50"
+							className={cn(
+								"inline-flex h-12 cursor-pointer items-center gap-2 rounded-full border border-brand/70 bg-background px-6 text-sm font-semibold text-foreground transition-colors hover:bg-brand/5 peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+								isSaving && "pointer-events-none opacity-50",
+							)}
 						>
 							<ImagePlus className="size-4" aria-hidden="true" />
-							{selectedPhotoName ? "Choose another photo" : "Upload photo"}
+							{selectedPhoto ? "Choose another photo" : "Upload photo"}
 						</Label>
 						<p id="photo-help" className="text-xs text-muted-foreground">
-							Select a photo to preview it. Uploading it to your profile will be
-							added with Cloudflare R2.
+							Choose a photo up to 10 MB. It will upload to Appwrite when you
+							save your profile.
 						</p>
-						{selectedPhotoName ? (
+						{selectedPhoto ? (
 							<p
 								role="status"
 								className="truncate text-xs font-medium text-brand"
 							>
-								Selected: {selectedPhotoName} (preview only)
+								Selected: {selectedPhoto.name}
 							</p>
 						) : null}
 					</div>

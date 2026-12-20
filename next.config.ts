@@ -1,16 +1,21 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  reactCompiler: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+	/* config options here */
+	reactCompiler: true,
+	// experimental: {
+	// 	serverActions: {
+	// 		bodySizeLimit: "3mb",
+	// 	},
+	// },
+	turbopack: {
+		rules: {
+			"*.css": {
+				loaders: ["@tailwindcss/turbopack"],
+				as: "*.css",
+			},
+		},
+	},
 };
 
 export default nextConfig;
