@@ -1,18 +1,9 @@
 "use client";
 
-import {
-	useEffect,
-	useState,
-	type ChangeEvent,
-	type FormEvent,
-} from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { ImagePlus, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
-import {
-	Avatar,
-	AvatarFallback,
-	AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,9 +15,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { FormField } from "@/components/shared/auth/form-field";
-import {
-	AUTH_SELECT_TRIGGER_CLASS,
-} from "@/components/shared/auth/auth-field-styles";
+import { AUTH_SELECT_TRIGGER_CLASS } from "@/components/shared/auth/auth-field-styles";
 import { BD_DISTRICTS } from "@/components/shared/auth/bd-districts";
 import { authClient } from "@/lib/authentication/auth-client";
 import {
@@ -124,7 +113,8 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 
 			if (error) {
 				toast.error("Unable to save profile", {
-					description: error.message ?? "Please check your details and try again.",
+					description:
+						error.message ?? "Please check your details and try again.",
 				});
 				return;
 			}
@@ -190,7 +180,10 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 							added with Cloudflare R2.
 						</p>
 						{selectedPhotoName ? (
-							<p role="status" className="truncate text-xs font-medium text-brand">
+							<p
+								role="status"
+								className="truncate text-xs font-medium text-brand"
+							>
 								Selected: {selectedPhotoName} (preview only)
 							</p>
 						) : null}
@@ -296,7 +289,11 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 
 					<FormField
 						id="address"
-						label="Delivery address"
+						label={
+							user.role === "operator"
+								? "Farm / group address"
+								: "Delivery address"
+						}
 						className="sm:col-span-2"
 					>
 						<Input
@@ -319,7 +316,10 @@ function ProfileForm({ user }: { user: ProfileUser }) {
 					>
 						{isSaving ? (
 							<>
-								<LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+								<LoaderCircle
+									className="size-4 animate-spin"
+									aria-hidden="true"
+								/>
 								Saving...
 							</>
 						) : (
