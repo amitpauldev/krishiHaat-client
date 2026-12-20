@@ -1,0 +1,10 @@
+import { Navbar } from "@/components/shared/navbar/navbar";
+
+export default function MainLayout({ children }: LayoutProps<"/">) {
+	return (
+		<div className="flex min-h-screen flex-col">
+			<Navbar />
+			<main className="flex flex-1 flex-col">{children}</main>
+		</div>
+	);
+}
