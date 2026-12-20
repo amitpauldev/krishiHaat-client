@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-	useEffect,
-	useRef,
-	useState,
-	type ComponentType,
-} from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
 	ArrowLeft,
 	ChevronLeft,
@@ -144,9 +139,7 @@ export default function DashboardLayout({
 	const displayName = user?.name?.trim() || "Account";
 	const items = menuItems[role];
 	const namespaceRole = roleForDashboardNamespace(pathname);
-	const roleMismatch = Boolean(
-		user && namespaceRole && namespaceRole !== role,
-	);
+	const roleMismatch = Boolean(user && namespaceRole && namespaceRole !== role);
 	const activeItem = items.find((item) => isActiveRoute(pathname, item.href));
 	const pageTitle = activeItem?.label ?? "Dashboard";
 
@@ -163,15 +156,7 @@ export default function DashboardLayout({
 		if (roleMismatch) {
 			router.replace(dashboardPathForRole(role));
 		}
-	}, [
-		isPending,
-		signingOut,
-		user,
-		roleMismatch,
-		role,
-		pathname,
-		router,
-	]);
+	}, [isPending, signingOut, user, roleMismatch, role, pathname, router]);
 
 	useEffect(() => {
 		if (!mobileOpen) return;
@@ -357,7 +342,7 @@ export default function DashboardLayout({
 					}
 					title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
 					onClick={() => setCollapsed((current) => !current)}
-					className="absolute top-18 -right-4.5 flex size-9 items-center justify-center rounded-full border border-border bg-card text-brand shadow-md transition-transform duration-200 hover:scale-105 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					className="absolute top-13.5 -right-4.5 flex size-9 items-center justify-center rounded-full border border-border bg-card text-brand shadow-md transition-transform duration-200 hover:scale-105 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					{collapsed ? (
 						<ChevronRight className="size-4" aria-hidden="true" />

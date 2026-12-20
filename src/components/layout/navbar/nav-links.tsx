@@ -9,7 +9,7 @@ export function NavLinks() {
 	const pathname = usePathname();
 
 	return (
-		<ul className="hidden items-center gap-1 md:flex">
+		<ul className="hidden items-center gap-1 lg:flex">
 			{NAV_ITEMS.map((item) => {
 				const active = isNavItemActive(pathname, item.href);
 
