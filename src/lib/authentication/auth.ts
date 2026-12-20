@@ -12,6 +12,12 @@ export const auth = betterAuth({
 	emailAndPassword: {
 		enabled: true,
 	},
+	socialProviders: {
+		google: {
+			clientId: process.env.GOOGLE_CLIENT_ID as string,
+			clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+		},
+	},
 	user: {
 		additionalFields: {
 			role: {
@@ -39,15 +45,22 @@ export const auth = betterAuth({
 				required: false,
 				input: true,
 			},
+			address: {
+				type: "string",
+				required: false,
+				input: true,
+			},
+			isVerified: {
+				type: "boolean",
+				defaultValue: false,
+				input: false,
+			},
 		},
 	},
 	databaseHooks: {
 		user: {
 			create: {
 				before: async (user) => {
-					// Self-registration can only ever yield "user" (buyer) or
-					// "operator" (farmer group). Admin accounts are assigned
-					// internally by KrishiHaat, never through sign-up.
 					const accountType =
 						user.accountType === "operator" ? "operator" : "user";
 
@@ -56,6 +69,7 @@ export const auth = betterAuth({
 							...user,
 							accountType,
 							role: accountType,
+							isVerified: false,
 						},
 					};
 				},

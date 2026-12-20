@@ -13,9 +13,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { NavLogo } from "@/components/shared/navbar/nav-logo";
+import { NavLogo } from "@/components/layout/navbar/nav-logo";
 import { authClient } from "@/lib/authentication/auth-client";
-import { dashboardPathForRole } from "@/lib/authentication/roles";
+import {
+	resolvePostAuthPath,
+	resolveSocialCallbackURL,
+} from "@/lib/authentication/redirect";
 import { cn } from "@/lib/utils";
 import { AccountTypeSelector } from "./account-type-selector";
 import {
@@ -25,6 +28,7 @@ import {
 } from "./auth-field-styles";
 import { BD_DISTRICTS } from "./bd-districts";
 import { FormField } from "./form-field";
+import { GoogleAuthButton } from "./google-auth-button";
 import { PasswordInput } from "./password-input";
 import { PasswordRequirements } from "./password-requirements";
 import {
@@ -34,7 +38,11 @@ import {
 	validateRegisterForm,
 } from "./register-validation";
 
-export function RegisterForm() {
+type RegisterFormProps = {
+	callbackURL?: string;
+};
+
+export function RegisterForm({ callbackURL }: RegisterFormProps) {
 	const router = useRouter();
 	const [accountType, setAccountType] = useState<AccountType>("user");
 	const [name, setName] = useState("");
@@ -111,7 +119,7 @@ export function RegisterForm() {
 				return;
 			}
 
-			router.push(dashboardPathForRole(accountType));
+			router.push(resolvePostAuthPath(callbackURL, accountType));
 			router.refresh();
 		} catch {
 			setSubmitError(
@@ -342,6 +350,25 @@ export function RegisterForm() {
 							"Create account"
 						)}
 					</Button>
+
+					<div className="relative py-0.5">
+						<div
+							aria-hidden="true"
+							className="absolute inset-0 flex items-center"
+						>
+							<span className="w-full border-t border-border" />
+						</div>
+						<div className="relative flex justify-center">
+							<span className="bg-card px-3 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+								or
+							</span>
+						</div>
+					</div>
+
+					<GoogleAuthButton
+						callbackURL={resolveSocialCallbackURL(callbackURL)}
+						disabled={submitting}
+					/>
 				</form>
 			</div>
 		</section>

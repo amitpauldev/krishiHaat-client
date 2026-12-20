@@ -3,16 +3,24 @@
 import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleAlert, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NavLogo } from "@/components/shared/navbar/nav-logo";
+import { NavLogo } from "@/components/layout/navbar/nav-logo";
 import { authClient } from "@/lib/authentication/auth-client";
-import { dashboardPathForRole } from "@/lib/authentication/roles";
-import { AUTH_INPUT_CLASS, AUTH_SUBMIT_BUTTON_CLASS } from "./auth-field-styles";
+import {
+	resolvePostAuthPath,
+	resolveSocialCallbackURL,
+} from "@/lib/authentication/redirect";
+import {
+	AUTH_INPUT_CLASS,
+	AUTH_SUBMIT_BUTTON_CLASS,
+} from "./auth-field-styles";
 import { FormField } from "./form-field";
+import { GoogleAuthButton } from "./google-auth-button";
 import {
 	type LoginFormErrors,
 	type LoginFormValues,
@@ -20,13 +28,16 @@ import {
 } from "./login-validation";
 import { PasswordInput } from "./password-input";
 
-export function LoginForm() {
+type LoginFormProps = {
+	callbackURL?: string;
+};
+
+export function LoginForm({ callbackURL }: LoginFormProps) {
 	const router = useRouter();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [rememberMe, setRememberMe] = useState(true);
 	const [errors, setErrors] = useState<LoginFormErrors>({});
-	const [submitError, setSubmitError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
 	const clearError = (field: keyof LoginFormErrors) => {
@@ -37,7 +48,6 @@ export function LoginForm() {
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		setSubmitError(null);
 
 		const values: LoginFormValues = { email, password };
 		const nextErrors = validateLoginForm(values);
@@ -61,16 +71,20 @@ export function LoginForm() {
 			});
 
 			if (error) {
-				setSubmitError(error.message ?? "Invalid email or password.");
+				toast.error("Login failed", {
+					description:
+						error.message ?? "The email or password you entered is incorrect.",
+				});
 				return;
 			}
 
-			router.push(dashboardPathForRole(data?.user?.role));
+			router.push(resolvePostAuthPath(callbackURL, data?.user?.role));
 			router.refresh();
 		} catch {
-			setSubmitError(
-				"Something went wrong. Please check your connection and try again.",
-			);
+			toast.error("Login failed", {
+				description:
+					"Something went wrong. Please check your connection and try again.",
+			});
 		} finally {
 			setSubmitting(false);
 		}
@@ -159,19 +173,6 @@ export function LoginForm() {
 						</Label>
 					</div>
 
-					{submitError ? (
-						<div
-							role="alert"
-							className="flex items-start gap-2.5 rounded-2xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-						>
-							<CircleAlert
-								className="mt-0.5 size-4 shrink-0"
-								aria-hidden="true"
-							/>
-							<span>{submitError}</span>
-						</div>
-					) : null}
-
 					<Button
 						type="submit"
 						disabled={submitting}
@@ -190,6 +191,25 @@ export function LoginForm() {
 							"Login"
 						)}
 					</Button>
+
+					<div className="relative py-0.5">
+						<div
+							aria-hidden="true"
+							className="absolute inset-0 flex items-center"
+						>
+							<span className="w-full border-t border-border" />
+						</div>
+						<div className="relative flex justify-center">
+							<span className="bg-card px-3 text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+								or
+							</span>
+						</div>
+					</div>
+
+					<GoogleAuthButton
+						callbackURL={resolveSocialCallbackURL(callbackURL)}
+						disabled={submitting}
+					/>
 				</form>
 			</div>
 		</section>
