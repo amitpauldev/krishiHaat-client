@@ -1,7 +1,12 @@
-import React from "react";
+import type { Metadata } from "next";
+import { UsersManager } from "@/features/admin-dashboard/manage-users";
+
+export const metadata: Metadata = {
+	title: "Manage Users",
+};
 
 const AdminUsersPage = () => {
-	return <div>AdminUsersPage</div>;
+	return <UsersManager />;
 };
 
 export default AdminUsersPage;

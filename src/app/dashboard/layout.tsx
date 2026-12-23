@@ -148,7 +148,7 @@ export default function DashboardLayout({
 
 		if (!user) {
 			router.replace(
-				`/`, //login?callbackURL=${encodeURIComponent(pathname || "/dashboard")}
+				`/login?callbackURL=${encodeURIComponent(pathname || "/dashboard")}`,
 			);
 			return;
 		}
