@@ -146,12 +146,12 @@ export default function DashboardLayout({
 	useEffect(() => {
 		if (isPending || signingOut || signedOutRef.current) return;
 
-		if (!user) {
-			router.replace(
-				`/login?callbackURL=${encodeURIComponent(pathname || "/dashboard")}`,
-			);
-			return;
-		}
+		// if (!user) {
+		// 	router.replace(
+		// 		`/login?callbackURL=${encodeURIComponent(pathname || "/dashboard")}`,
+		// 	);
+		// 	return;
+		// }
 
 		if (roleMismatch) {
 			router.replace(dashboardPathForRole(role));
