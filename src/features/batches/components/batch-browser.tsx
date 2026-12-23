@@ -45,13 +45,6 @@ export function BatchBrowser() {
 		};
 	}, [reloadIndex]);
 
-	const categories = useMemo(
-		() =>
-			[...new Set(batches.map((batch) => batch.category).filter(Boolean))].sort(
-				(first, second) => first.localeCompare(second),
-			),
-		[batches],
-	);
 	const districts = useMemo(
 		() =>
 			[...new Set(batches.map((batch) => batch.district).filter(Boolean))].sort(
@@ -113,12 +106,23 @@ export function BatchBrowser() {
 					category={category}
 					district={district}
 					sort={sort}
-					categories={categories}
 					districts={districts}
 					onSearchChange={setSearch}
 					onCategoryChange={setCategory}
 					onDistrictChange={setDistrict}
 					onSortChange={setSort}
+					hasActiveFilters={
+						Boolean(search.trim()) ||
+						category !== "all" ||
+						district !== "all" ||
+						sort !== "newest"
+					}
+					onClearFilters={() => {
+						setSearch("");
+						setCategory("all");
+						setDistrict("all");
+						setSort("newest");
+					}}
 				/>
 
 				<div className="mt-8 mb-4 flex items-center justify-between">
