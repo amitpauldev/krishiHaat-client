@@ -1,5 +1,5 @@
-const AddBatchesPage = () => {
-	return <div>AddBatchesPage</div>;
-};
+import { AddBatchForm } from "@/features/operator-dashboard/add-batch/add-batch-form";
 
-export default AddBatchesPage;
+export default function AddBatchesPage() {
+	return <AddBatchForm />;
+}
