@@ -1,7 +1,5 @@
-import React from "react";
+import { BatchBrowser } from "@/features/batches/components/batch-browser";
 
-const BatchesPage = () => {
-	return <div>BatchesPage</div>;
-};
-
-export default BatchesPage;
+export default function BatchesPage() {
+	return <BatchBrowser />;
+}
