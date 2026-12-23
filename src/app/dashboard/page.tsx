@@ -13,7 +13,7 @@ export default async function DashboardRedirectPage() {
 	});
 
 	if (!session) {
-		redirect("/login?callbackURL=%2Fdashboard");
+		redirect("/login");
 	}
 
 	redirect(dashboardPathForRole(session.user.role));
