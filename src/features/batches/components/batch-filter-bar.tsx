@@ -1,9 +1,13 @@
 "use client";
 
-import { Search } from "lucide-react";
-import { CROP_CATEGORIES } from "@/features/admin-dashboard/manage-crops/crop-constants";
-import { Input } from "@/components/ui/input";
+import {
+	ArrowDownWideNarrow,
+	MapPin,
+	Search,
+	Tags,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -11,6 +15,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { CROP_CATEGORIES } from "@/features/admin-dashboard/manage-crops/crop-constants";
 
 export type BatchSortOption =
 	| "newest"
@@ -67,8 +72,8 @@ export function BatchFilterBar({
 				) : null}
 			</div>
 
-			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1.8fr)_minmax(155px,0.9fr)_minmax(155px,0.9fr)_minmax(175px,0.9fr)]">
-				<label className="space-y-1.5">
+			<div className="space-y-3">
+				<label className="block space-y-1.5">
 					<span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
 						Search
 					</span>
@@ -83,111 +88,146 @@ export function BatchFilterBar({
 							onChange={(event) => onSearchChange(event.target.value)}
 							placeholder="Batch or crop name"
 							aria-label="Search by batch or crop name"
-							className="h-11 rounded-xl border-[#dce4d0] bg-white pl-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:border-brand focus-visible:ring-brand/20"
+							className="h-11 w-full rounded-xl border-[#dce4d0] bg-white pl-10 text-sm shadow-none placeholder:text-muted-foreground/80 focus-visible:border-brand focus-visible:ring-brand/20"
 						/>
 					</span>
 				</label>
 
-				<div className="space-y-1.5">
-					<span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-						Category
-					</span>
-					<Select
-						value={category}
-						onValueChange={(value) => onCategoryChange(value ?? "all")}
-					>
-						<SelectTrigger
-							aria-label="Filter by crop category"
-							className="h-11 w-full rounded-xl border-[#dce4d0] bg-white px-3.5 text-sm shadow-none focus-visible:border-brand focus-visible:ring-brand/20"
+				<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="rounded-2xl border border-[#e7ecdf] bg-gradient-to-br from-white to-[#f7f9f3] p-3 transition-colors hover:border-brand/25">
+						<div className="flex items-center gap-2.5">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf1dc] text-brand">
+								<Tags className="size-4" aria-hidden="true" />
+							</span>
+							<span className="min-w-0">
+								<span className="block text-xs font-semibold text-foreground">
+									Category
+								</span>
+								<span className="block truncate text-[10px] text-muted-foreground">
+									Explore produce types
+								</span>
+							</span>
+						</div>
+						<Select
+							value={category}
+							onValueChange={(value) => onCategoryChange(value ?? "all")}
 						>
-							<SelectValue placeholder="All categories" />
-						</SelectTrigger>
-						<SelectContent className="max-h-72 rounded-xl">
-							<SelectItem value="all" className="rounded-lg py-2 pl-3">
-								All categories
-							</SelectItem>
-							{CROP_CATEGORIES.map((item) => (
+							<SelectTrigger
+								aria-label="Filter by crop category"
+								className="mt-3 h-10 w-full rounded-xl border-[#e2e8dd] bg-white px-3 text-xs shadow-sm shadow-brand/5 focus-visible:border-brand focus-visible:ring-brand/20"
+							>
+								<SelectValue placeholder="All categories" />
+							</SelectTrigger>
+							<SelectContent className="max-h-72 rounded-xl">
+								<SelectItem value="all" className="rounded-lg py-2 pl-3">
+									All categories
+								</SelectItem>
+								{CROP_CATEGORIES.map((item) => (
+									<SelectItem
+										key={item}
+										value={item}
+										className="rounded-lg py-2 pl-3"
+									>
+										{item}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</div>
+
+					<div className="rounded-2xl border border-[#e7ecdf] bg-gradient-to-br from-white to-[#f7f9f3] p-3 transition-colors hover:border-brand/25">
+						<div className="flex items-center gap-2.5">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf1dc] text-brand">
+								<MapPin className="size-4" aria-hidden="true" />
+							</span>
+							<span className="min-w-0">
+								<span className="block text-xs font-semibold text-foreground">
+									District
+								</span>
+								<span className="block truncate text-[10px] text-muted-foreground">
+									Find nearby harvests
+								</span>
+							</span>
+						</div>
+						<Select
+							value={district}
+							onValueChange={(value) => onDistrictChange(value ?? "all")}
+						>
+							<SelectTrigger
+								aria-label="Filter by district"
+								className="mt-3 h-10 w-full rounded-xl border-[#e2e8dd] bg-white px-3 text-xs shadow-sm shadow-brand/5 focus-visible:border-brand focus-visible:ring-brand/20"
+							>
+								<SelectValue placeholder="All districts" />
+							</SelectTrigger>
+							<SelectContent className="max-h-72 rounded-xl">
+								<SelectItem value="all" className="rounded-lg py-2 pl-3">
+									All districts
+								</SelectItem>
+								{districts.map((item) => (
+									<SelectItem
+										key={item}
+										value={item}
+										className="rounded-lg py-2 pl-3"
+									>
+										{item}
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+					</div>
+
+					<div className="rounded-2xl border border-[#e7ecdf] bg-gradient-to-br from-white to-[#f7f9f3] p-3 transition-colors hover:border-brand/25">
+						<div className="flex items-center gap-2.5">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#eaf1dc] text-brand">
+								<ArrowDownWideNarrow className="size-4" aria-hidden="true" />
+							</span>
+							<span className="min-w-0">
+								<span className="block text-xs font-semibold text-foreground">
+									Sort by
+								</span>
+								<span className="block truncate text-[10px] text-muted-foreground">
+									Order your results
+								</span>
+							</span>
+						</div>
+						<Select
+							value={sort}
+							onValueChange={(value) => {
+								if (
+									value === "newest" ||
+									value === "price-low" ||
+									value === "price-high" ||
+									value === "harvest-soon"
+								) {
+									onSortChange(value);
+								}
+							}}
+						>
+							<SelectTrigger
+								aria-label="Sort batches"
+								className="mt-3 h-10 w-full rounded-xl border-[#e2e8dd] bg-white px-3 text-xs shadow-sm shadow-brand/5 focus-visible:border-brand focus-visible:ring-brand/20"
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent className="max-h-72 rounded-xl">
+								<SelectItem value="newest" className="rounded-lg py-2 pl-3">
+									Newest first
+								</SelectItem>
+								<SelectItem value="price-low" className="rounded-lg py-2 pl-3">
+									Price: low to high
+								</SelectItem>
+								<SelectItem value="price-high" className="rounded-lg py-2 pl-3">
+									Price: high to low
+								</SelectItem>
 								<SelectItem
-									key={item}
-									value={item}
+									value="harvest-soon"
 									className="rounded-lg py-2 pl-3"
 								>
-									{item}
+									Harvest date: soonest
 								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
-
-				<div className="space-y-1.5">
-					<span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-						District
-					</span>
-					<Select
-						value={district}
-						onValueChange={(value) => onDistrictChange(value ?? "all")}
-					>
-						<SelectTrigger
-							aria-label="Filter by district"
-							className="h-11 w-full rounded-xl border-[#dce4d0] bg-white px-3.5 text-sm shadow-none focus-visible:border-brand focus-visible:ring-brand/20"
-						>
-							<SelectValue placeholder="All districts" />
-						</SelectTrigger>
-						<SelectContent className="max-h-72 rounded-xl">
-							<SelectItem value="all" className="rounded-lg py-2 pl-3">
-								All districts
-							</SelectItem>
-							{districts.map((item) => (
-								<SelectItem
-									key={item}
-									value={item}
-									className="rounded-lg py-2 pl-3"
-								>
-									{item}
-								</SelectItem>
-							))}
-						</SelectContent>
-					</Select>
-				</div>
-
-				<div className="space-y-1.5">
-					<span className="block text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-						Sort by
-					</span>
-					<Select
-						value={sort}
-						onValueChange={(value) => {
-							if (
-								value === "newest" ||
-								value === "price-low" ||
-								value === "price-high" ||
-								value === "harvest-soon"
-							) {
-								onSortChange(value);
-							}
-						}}
-					>
-						<SelectTrigger
-							aria-label="Sort batches"
-							className="h-11 w-full rounded-xl border-[#dce4d0] bg-white px-3.5 text-sm shadow-none focus-visible:border-brand focus-visible:ring-brand/20"
-						>
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent className="max-h-72 rounded-xl">
-							<SelectItem value="newest" className="rounded-lg py-2 pl-3">
-								Newest first
-							</SelectItem>
-							<SelectItem value="price-low" className="rounded-lg py-2 pl-3">
-								Price: low to high
-							</SelectItem>
-							<SelectItem value="price-high" className="rounded-lg py-2 pl-3">
-								Price: high to low
-							</SelectItem>
-							<SelectItem value="harvest-soon" className="rounded-lg py-2 pl-3">
-								Harvest date: soonest
-							</SelectItem>
-						</SelectContent>
-					</Select>
+							</SelectContent>
+						</Select>
+					</div>
 				</div>
 			</div>
 		</div>
