@@ -1,6 +1,5 @@
+import { CROPS_API_URL } from "../crops-api";
 import type { Crop, CropQueryParams, ApiResponse } from "../types/crop.types";
-
-const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 export async function getAllCrops(
 	params?: CropQueryParams,
@@ -17,17 +16,24 @@ export async function getAllCrops(
 
 	const query = searchParams.toString(); // example: "isActive=true&category=vegetable"
 
-	const response = await fetch(`${API_URL}/crops${query ? `?${query}` : ""}`, {
+	const response = await fetch(`${CROPS_API_URL}${query ? `?${query}` : ""}`, {
 		method: "GET",
-		next: {
-			revalidate: 60 * 60 * 24 * 7, // Cache for 7 days > must revalidate after mutation (create, update, delete) to ensure fresh data, using revalidatePath() from next/cache
-		},
+		cache: "no-store",
 	});
 
-	const result: ApiResponse<Crop[]> = await response.json();
+	let result: ApiResponse<Crop[]> | null = null;
+	try {
+		result = await response.json();
+	} catch {
+		result = null;
+	}
 
 	if (!response.ok) {
-		throw new Error(result.message || "Failed to retrieve crops");
+		throw new Error(result?.message || "Failed to retrieve crops");
+	}
+
+	if (!result) {
+		throw new Error("The server returned an invalid crops response.");
 	}
 
 	return result;

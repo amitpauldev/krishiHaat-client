@@ -12,7 +12,7 @@ export default async function DashboardRedirectPage() {
 		headers: await headers(),
 	});
 
-	if (!session) {
+	if (!session?.user) {
 		redirect("/login");
 	}
 

@@ -1,13 +1,12 @@
+import { CROPS_API_URL } from "../crops-api";
 import type { Crop, UpdateCropInput, ApiResponse } from "../types/crop.types";
-
-const API_URL = process.env.NEXT_PUBLIC_SERVER_URL;
 
 export async function updateCrop(
 	id: string,
 	data: UpdateCropInput,
 	token: string,
 ): Promise<ApiResponse<Crop>> {
-	const response = await fetch(`${API_URL}/crops/${id}`, {
+	const response = await fetch(`${CROPS_API_URL}/${id}`, {
 		method: "PATCH",
 		headers: {
 			"Content-Type": "application/json",
@@ -16,10 +15,19 @@ export async function updateCrop(
 		body: JSON.stringify(data),
 	});
 
-	const result: ApiResponse<Crop> = await response.json();
+	let result: ApiResponse<Crop> | null = null;
+	try {
+		result = await response.json();
+	} catch {
+		result = null;
+	}
 
 	if (!response.ok) {
-		throw new Error(result.message || "Failed to update crop");
+		throw new Error(result?.message || "Failed to update crop");
+	}
+
+	if (!result) {
+		throw new Error("The server returned an invalid crop response.");
 	}
 
 	return result;
