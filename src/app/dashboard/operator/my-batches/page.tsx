@@ -1,5 +1,5 @@
-const MyBatchesPage = () => {
-	return <div>MyBatchesPage</div>;
-};
+import { MyBatchesManager } from "@/features/operator-dashboard/my-batches/my-batches-manager";
 
-export default MyBatchesPage;
+export default function MyBatchesPage() {
+	return <MyBatchesManager />;
+}
