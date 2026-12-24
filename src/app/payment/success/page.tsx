@@ -1,13 +1,16 @@
-"use client";
+import { PaymentResult } from "../_components/payment-result";
 
-import { useSearchParams } from "next/navigation";
+export default async function SuccessPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ orderId?: string | string[] }>;
+}) {
+	const { orderId } = await searchParams;
 
-const SuccessPage = () => {
-	const searchParams = useSearchParams();
-
-	const orderId = searchParams.get("orderId");
-
-	return <div>SuccessPage</div>;
-};
-
-export default SuccessPage;
+	return (
+		<PaymentResult
+			status="success"
+			orderId={typeof orderId === "string" ? orderId : undefined}
+		/>
+	);
+}
