@@ -108,6 +108,7 @@ export function BatchPriceCard({ batch }: { batch: Batch }) {
 				data.token,
 			);
 			const gatewayUrl = new URL(paymentResponse.data.gatewayUrl);
+			console.log("SSLCommerz checkout URL:", paymentResponse.data);
 
 			if (
 				gatewayUrl.protocol !== "https:" ||

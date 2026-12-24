@@ -36,10 +36,12 @@ export function UserMenu() {
 
 	if (isPending) {
 		return (
-			<div
-				aria-hidden="true"
-				className="size-9 animate-pulse rounded-full bg-muted"
-			/>
+			<div className="flex items-center gap-1">
+				<div
+					aria-hidden="true"
+					className="size-9 mr-5 animate-pulse rounded-full bg-brand/90 ring-2 ring-brand/15 transition-shadow"
+				/>
+			</div>
 		);
 	}
 
