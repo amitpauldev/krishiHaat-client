@@ -1,4 +1,5 @@
 // Queries
+export { getAllPayments } from "./queries/get-all-payments";
 export { getPaymentStatus } from "./queries/get-payment-status";
 
 // Actions
@@ -9,4 +10,5 @@ export type {
 	ApiResponse,
 	InitiatePaymentResult,
 	PaymentStatus,
+	PaymentRecord,
 } from "./types/payment.types";

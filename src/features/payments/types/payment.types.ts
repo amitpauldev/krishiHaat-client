@@ -5,6 +5,19 @@ export interface InitiatePaymentResult {
 	tranId: string;
 }
 
+export interface PaymentRecord {
+	_id: string;
+	tranId: string;
+	buyerEmail: string;
+	operatorEmail: string;
+	cropName: string;
+	amount: number;
+	currency: string;
+	cardType: string | null;
+	status: "VALID" | "FAILED" | "CANCELLED";
+	createdAt: string;
+}
+
 export interface PaymentStatus {
 	paymentStatus: OrderPaymentStatus;
 	tranId: string;
