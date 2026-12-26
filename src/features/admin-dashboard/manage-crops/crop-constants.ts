@@ -3,11 +3,9 @@ export const CROP_CATEGORIES = [
 	"Vegetable",
 	"Rice & Grain",
 	"Spice",
-	"Pulse",
+	"Fish",
 	"Oilseed",
-	"Cash Crop",
 	"Honey & Dairy",
-	"Other",
 ] as const;
 
 export const DEFAULT_CROP_IMAGE = "/crop-placeholder.svg";
