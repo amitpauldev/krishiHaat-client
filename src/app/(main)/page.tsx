@@ -1,3 +1,4 @@
+import WhyBuyFromFarmers from "@/components/shared/home/why-buy-from-farmers/why-buy-from-farmers";
 import CropsInSeason from "@/components/shared/home/crops-in-season/crops-in-season";
 import HeroSection from "@/components/shared/home/hero-components/hero-section";
 import { HowItWorks } from "@/components/shared/home/how-it-works/how-it-works";
@@ -10,6 +11,7 @@ export default function Home() {
 			<OpenHarvestBatches />
 			<HowItWorks />
 			<CropsInSeason />
+			<WhyBuyFromFarmers />
 		</div>
 	);
 }

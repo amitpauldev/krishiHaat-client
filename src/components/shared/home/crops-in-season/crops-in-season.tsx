@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CropThumbnail } from "@/features/admin-dashboard/manage-crops/crop-thumbnail";
+import { getOpenBatches } from "../open-batches";
 import { getAllBatches } from "@/features/batches/queries/get-all-batches";
 import { getAllCrops } from "@/features/crops/queries/get-all-crops";
 import type { Crop } from "@/features/crops/types/crop.types";
@@ -20,12 +21,18 @@ export default function CropsInSeason() {
 
 	useEffect(() => {
 		let active = true;
-		Promise.all([getAllCrops({ isActive: true }), getAllBatches()])
-			.then(([crops, batches]) => {
+		Promise.all([
+			getAllCrops({ isActive: true }),
+			getOpenBatches(),
+			getAllBatches({ status: "dispatched" }),
+			getAllBatches({ status: "delivered" }),
+			getAllBatches({ status: "cancelled" }),
+		])
+			.then(([crops, ...batches]) => {
 				if (!active) return;
-				if (!crops.success || !batches.success) return setFailed(true);
+				if (!crops.success || batches.some((result) => !result.success)) return setFailed(true);
 				const cropIds = new Set(
-					batches.data.map(({ cropId }) =>
+					batches.flatMap(({ data }) => data).map(({ cropId }) =>
 						typeof cropId === "string" ? cropId : cropId?._id,
 					),
 				);

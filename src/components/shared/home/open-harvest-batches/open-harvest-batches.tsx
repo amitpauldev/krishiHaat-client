@@ -6,7 +6,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BatchCard } from "@/features/batches/components/batch-card";
-import { getAllBatches, type Batch } from "@/features/batches";
+import type { Batch } from "@/features/batches";
+import { getOpenBatches } from "../open-batches";
 
 const grid = "grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3";
 
@@ -18,7 +19,7 @@ export function OpenHarvestBatches() {
 
 	useEffect(() => {
 		let active = true;
-		getAllBatches({ status: "open" })
+		getOpenBatches()
 			.then(({ data }) => {
 				if (active) {
 					setBatches(

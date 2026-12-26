@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { BadgeCheck, CalendarDays, Pause, Play, Sparkles } from "lucide-react";
-import { getAllBatches, type Batch } from "@/features/batches";
+import type { Batch } from "@/features/batches";
+import { getOpenBatches } from "../open-batches";
 import { formatTaka } from "@/features/user-dashboard/overview/overview-utils";
 
 function daysUntil(date: string) {
@@ -24,7 +25,7 @@ export function HeroEntrance({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		let current = true;
-		getAllBatches({ status: "open" })
+		getOpenBatches()
 			.then(({ data }) => {
 				const featured = data
 					.filter((item) => item.status === "open" && item.availableKg > 0)
