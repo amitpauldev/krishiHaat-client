@@ -57,10 +57,16 @@ export function HeroEntrance({ children }: { children: ReactNode }) {
 				{children}
 			</motion.div>
 
+			{/* Mobile and tablet view */}
+			<div className="absolute top-[4%] left-0 z-20 hidden sm:block lg:hidden rounded-full border border-brand/10 bg-white/95 px-3 py-2 text-[10px] font-semibold text-brand shadow-lg shadow-brand/10 sm:left-[-2%] sm:text-xs">
+				<span className="mr-1.5 inline-block size-2 rounded-full bg-brand" />{" "}
+				Straight from local farms
+			</div>
+
 			{batch ? (
 				<>
 					<motion.div
-						className="absolute top-[2%] left-0 z-20 w-[min(13.5rem,73%)] rounded-2xl border border-[#e6e8da] bg-white/95 p-3 shadow-[0_16px_42px_rgba(28,54,34,.14)] backdrop-blur-sm sm:top-[5%] sm:left-[-2%] sm:w-56 sm:rounded-3xl sm:p-4"
+						className="absolute top-[2%] left-0 hidden lg:block z-20 w-[min(13.5rem,73%)] rounded-2xl border border-[#e6e8da] bg-white/95 p-3 shadow-[0_16px_42px_rgba(28,54,34,.14)] backdrop-blur-sm sm:top-[5%] sm:left-[-2%] sm:w-56 sm:rounded-3xl sm:p-4"
 						initial={false}
 						animate={
 							moving
@@ -108,7 +114,7 @@ export function HeroEntrance({ children }: { children: ReactNode }) {
 						</div>
 					</motion.div>
 					<motion.div
-						className="absolute right-0 bottom-[11%] z-20 rounded-full border border-brand/10 bg-white/95 px-2.5 py-1.5 text-[9px] font-semibold text-brand shadow-lg shadow-brand/10 sm:right-[-2%] sm:bottom-[14%] sm:px-3 sm:py-2 sm:text-[11px]"
+						className="absolute right-0 bottom-[11%] z-20 hidden lg:block rounded-full border border-brand/10 bg-white/95 px-2.5 py-1.5 text-[9px] font-semibold text-brand shadow-lg shadow-brand/10 sm:right-[-2%] sm:bottom-[14%] sm:px-3 sm:py-2 sm:text-[11px]"
 						animate={moving ? { y: [0, 4, 0] } : { y: 0 }}
 						transition={
 							moving
@@ -131,20 +137,20 @@ export function HeroEntrance({ children }: { children: ReactNode }) {
 				</div>
 			)}
 
-			<button
+			{/* <button
 				type="button"
 				aria-label={
 					paused ? "Play harvest animation" : "Pause harvest animation"
 				}
 				onClick={() => setPaused((value) => !value)}
-				className="absolute right-0 bottom-0 z-30 grid size-9 place-items-center rounded-full border border-brand/20 bg-white text-brand shadow-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-brand motion-reduce:hidden md:size-11"
+				className="absolute right-0 bottom-0 hidden lg:grid z-30 size-9 place-items-center rounded-full border border-brand/20 bg-white text-brand shadow-sm hover:bg-secondary focus-visible:outline-2 focus-visible:outline-brand motion-reduce:hidden md:size-11"
 			>
 				{paused ? (
 					<Play aria-hidden className="size-4" />
 				) : (
 					<Pause aria-hidden className="size-4" />
 				)}
-			</button>
+			</button> */}
 		</div>
 	);
 }

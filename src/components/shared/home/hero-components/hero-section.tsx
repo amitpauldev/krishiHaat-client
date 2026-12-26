@@ -46,13 +46,13 @@ export default function HeroSection() {
 						<ArrowRight className="hidden min-[380px]:block" aria-hidden />
 					</Link>
 					<Link
-						href="/register"
+						href="/about"
 						className={cn(
 							buttonVariants({ variant: "outline" }),
 							"h-12 min-w-0 rounded-full border-brand/45 bg-white px-1 text-brand hover:bg-secondary sm:px-6",
 						)}
 					>
-						Sell Your Harvest
+						About KrishiHaat{" "}
 					</Link>
 				</div>
 			</div>
