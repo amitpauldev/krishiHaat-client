@@ -1,5 +1,5 @@
-const OperatorDashboard = () => {
-	return <div>OperatorDashboard</div>;
-};
+import { OperatorOverview } from "@/features/operator-dashboard/overview/operator-overview";
 
-export default OperatorDashboard;
+export default function OperatorDashboard() {
+	return <OperatorOverview />;
+}

@@ -79,6 +79,10 @@ export interface OperatorStats {
 	openBatches: number;
 	totalKgSold: number;
 	totalRevenue: number;
+	monthlyRevenue: { month: string; amount: number }[];
+	revenueByCrop: { crop: string; amount: number }[];
+	kgSoldByBatch: { _id: string; title: string; kg: number }[];
+	openBatchDetails: Pick<Batch, "_id" | "title" | "totalKg" | "availableKg" | "harvestDate">[];
 }
 
 export interface ApiResponse<T> {
