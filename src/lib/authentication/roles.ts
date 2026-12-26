@@ -31,6 +31,11 @@ export function roleLabel(role: unknown): string {
 	return ROLE_LABELS[normalizeRole(role)];
 }
 
+export function roleForDashboardNamespace(pathname: string): UserRole | null {
+	const segment = pathname.split("/")[2];
+	return USER_ROLES.find((role) => role === segment) ?? null;
+}
+
 export function dashboardPathForRole(role: unknown): string {
 	return DASHBOARD_PATHS[normalizeRole(role)];
 }

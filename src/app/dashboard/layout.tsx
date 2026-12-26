@@ -39,7 +39,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Toaster } from "@/components/ui/sonner";
 import { authClient } from "@/lib/authentication/auth-client";
 import {
-	dashboardPathForRole,
+	roleForDashboardNamespace,
 	normalizeRole,
 	ROLE_BADGE_STYLES,
 	ROLE_LABELS,
@@ -115,11 +115,6 @@ function isActiveRoute(pathname: string, href: string) {
 	return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function roleForDashboardNamespace(pathname: string): UserRole | null {
-	const match = /^\/dashboard\/(user|operator|admin)(?:\/|$)/.exec(pathname);
-	return match ? (match[1] as UserRole) : null;
-}
-
 export default function DashboardLayout({
 	children,
 }: {
@@ -146,17 +141,16 @@ export default function DashboardLayout({
 	useEffect(() => {
 		if (isPending || signingOut || signedOutRef.current) return;
 
-		// if (!user) {
-		// 	router.replace(
-		// 		`/login?callbackURL=${encodeURIComponent(pathname || "/dashboard")}`,
-		// 	);
-		// 	return;
-		// }
+		if (!user) {
+			const callback = pathname + window.location.search;
+			router.replace(`/login?callbackURL=${encodeURIComponent(callback)}`);
+			return;
+		}
 
 		if (roleMismatch) {
-			router.replace(dashboardPathForRole(role));
+			router.replace("/unauthorized");
 		}
-	}, [isPending, signingOut, user, roleMismatch, role, pathname, router]);
+	}, [isPending, signingOut, user, roleMismatch, pathname, router]);
 
 	useEffect(() => {
 		if (!mobileOpen) return;
