@@ -1,3 +1,4 @@
+import HarvestAssistantSection from "@/components/shared/home/harvest-assistant/harvest-assistant-section";
 import WhyBuyFromFarmers from "@/components/shared/home/why-buy-from-farmers/why-buy-from-farmers";
 import CropsInSeason from "@/components/shared/home/crops-in-season/crops-in-season";
 import HeroSection from "@/components/shared/home/hero-components/hero-section";
@@ -12,6 +13,7 @@ export default function Home() {
 			<HowItWorks />
 			<CropsInSeason />
 			<WhyBuyFromFarmers />
+			<HarvestAssistantSection />
 		</div>
 	);
 }
