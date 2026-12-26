@@ -40,11 +40,15 @@ import { Logo } from "@/components/layout/navbar/logo";
 
 type RegisterFormProps = {
 	callbackURL?: string;
+	initialAccountType?: AccountType;
 };
 
-export function RegisterForm({ callbackURL }: RegisterFormProps) {
+export function RegisterForm({
+	callbackURL,
+	initialAccountType = "user",
+}: RegisterFormProps) {
 	const router = useRouter();
-	const [accountType, setAccountType] = useState<AccountType>("user");
+	const [accountType, setAccountType] = useState<AccountType>(initialAccountType);
 	const [name, setName] = useState("");
 	const [farmName, setFarmName] = useState("");
 	const [email, setEmail] = useState("");

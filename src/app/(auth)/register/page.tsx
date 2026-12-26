@@ -18,10 +18,15 @@ function getSearchParam(
 const RegisterPage = async ({ searchParams }: PageProps<"/register">) => {
 	const params = await searchParams;
 	const callbackURL = getSearchParam(params.callbackURL);
+	const initialAccountType =
+		getSearchParam(params.accountType) === "operator" ? "operator" : "user";
 
 	return (
 		<AuthPageShell>
-			<RegisterForm callbackURL={callbackURL} />
+			<RegisterForm
+				callbackURL={callbackURL}
+				initialAccountType={initialAccountType}
+			/>
 			<AuthBrandPanel />
 		</AuthPageShell>
 	);
