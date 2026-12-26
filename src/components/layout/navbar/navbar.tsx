@@ -1,8 +1,7 @@
-import { Menu } from "lucide-react";
 import { NavLinks } from "./nav-links";
-import { NavLogo } from "./nav-logo";
 import { UserMenu } from "./user-menu";
 import MobileSideBar from "./mobile-sidebar";
+import { Logo } from "./logo";
 
 export function Navbar() {
 	return (
@@ -13,7 +12,7 @@ export function Navbar() {
 			>
 				<div className="flex items-center gap-2 sm:gap-3">
 					<MobileSideBar />
-					<NavLogo />
+					<Logo />
 				</div>
 				<NavLinks />
 				<div className="flex items-center gap-2 sm:gap-3">

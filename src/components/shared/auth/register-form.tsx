@@ -13,7 +13,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { NavLogo } from "@/components/layout/navbar/nav-logo";
 import { authClient } from "@/lib/authentication/auth-client";
 import {
 	resolvePostAuthPath,
@@ -37,6 +36,7 @@ import {
 	type RegisterFormValues,
 	validateRegisterForm,
 } from "./register-validation";
+import { Logo } from "@/components/layout/navbar/logo";
 
 type RegisterFormProps = {
 	callbackURL?: string;
@@ -134,7 +134,7 @@ export function RegisterForm({ callbackURL }: RegisterFormProps) {
 		<section className="flex flex-col justify-center rounded-3xl border border-border bg-card p-6 shadow-sm shadow-brand/5 sm:p-9 lg:p-10 xl:p-12">
 			<div className="mx-auto w-full max-w-xl">
 				<div className="mb-7 lg:hidden">
-					<NavLogo />
+					<Logo />
 				</div>
 
 				<header>

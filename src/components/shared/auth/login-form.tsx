@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NavLogo } from "@/components/layout/navbar/nav-logo";
 import { authClient } from "@/lib/authentication/auth-client";
 import {
 	resolvePostAuthPath,
@@ -27,6 +26,7 @@ import {
 	validateLoginForm,
 } from "./login-validation";
 import { PasswordInput } from "./password-input";
+import { Logo } from "@/components/layout/navbar/logo";
 
 type LoginFormProps = {
 	callbackURL?: string;
@@ -94,7 +94,7 @@ export function LoginForm({ callbackURL }: LoginFormProps) {
 		<section className="flex flex-col justify-center rounded-3xl border border-border bg-card p-6 shadow-sm shadow-brand/5 sm:p-9 lg:p-10 xl:p-12">
 			<div className="mx-auto w-full max-w-lg">
 				<div className="mb-7 lg:hidden">
-					<NavLogo />
+					<Logo />
 				</div>
 
 				<header>

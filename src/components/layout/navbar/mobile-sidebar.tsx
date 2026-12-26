@@ -5,8 +5,8 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NavLogo } from "./nav-logo";
 import { isNavItemActive, NAV_ITEMS } from "./nav-config";
+import { Logo } from "./logo";
 
 const MobileSideBar = () => {
 	const [isOpen, setIsOpen] = useState(false);
@@ -75,7 +75,7 @@ const MobileSideBar = () => {
 			>
 				<div className="flex items-center justify-between border-b border-border/70 px-5 py-5">
 					<div onClick={() => setIsOpen(false)}>
-						<NavLogo />
+						<Logo />
 					</div>
 					<button
 						type="button"

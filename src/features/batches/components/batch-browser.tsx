@@ -7,13 +7,13 @@ import { getAllBatches, type Batch } from "@/features/batches";
 import { BatchCard } from "./batch-card";
 import { BatchFilterBar, type BatchSortOption } from "./batch-filter-bar";
 
-export function BatchBrowser() {
+export function BatchBrowser({ initialCategory = "all" }: { initialCategory?: string }) {
 	const [batches, setBatches] = useState<Batch[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 	const [reloadIndex, setReloadIndex] = useState(0);
 	const [search, setSearch] = useState("");
-	const [category, setCategory] = useState("all");
+	const [category, setCategory] = useState(initialCategory);
 	const [district, setDistrict] = useState("all");
 	const [sort, setSort] = useState<BatchSortOption>("newest");
 

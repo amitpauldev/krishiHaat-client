@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function NavLogo() {
+export function Logo() {
 	return (
 		<Link
 			href="/"
