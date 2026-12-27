@@ -89,10 +89,30 @@ function isHarvestResult(value: unknown): value is HarvestResult {
 	);
 }
 
+export type ChatTurn = { id: string; question: string; result: HarvestResult };
+export const MAX_TURNS = 5;
+
+export function restoreTurns(raw: string | null): ChatTurn[] {
+	try {
+		const data: unknown = JSON.parse(raw ?? "[]");
+		if (!Array.isArray(data)) return [];
+		const ids = new Set<string>();
+		return data.slice(-MAX_TURNS).filter((item): item is ChatTurn => {
+			if (!isRecord(item) || typeof item.id !== "string" || ids.has(item.id) ||
+				typeof item.question !== "string" || !item.question.trim() ||
+				item.question.length > MAX_QUESTION_LENGTH || !isHarvestResult(item.result)) return false;
+			ids.add(item.id);
+			return true;
+		});
+	} catch {
+		return [];
+	}
+}
+
 export async function requestHarvestAssistant(
 	question: string,
-	// token: string,
 	options: {
+		turns?: ChatTurn[];
 		signal?: AbortSignal;
 		serverUrl?: string;
 		fetcher?: typeof fetch;
@@ -112,6 +132,10 @@ export async function requestHarvestAssistant(
 	// 	);
 	// }
 	const url = getHarvestAssistantUrl(options.serverUrl);
+	const history = options.turns?.slice(-MAX_TURNS).flatMap(({ question, result }) => [
+		{ role: "user", text: question },
+		{ role: "assistant", text: result.reply.slice(0, 1000) },
+	]);
 	let response: Response;
 	try {
 		response = await (options.fetcher ?? fetch)(url, {
@@ -120,7 +144,7 @@ export async function requestHarvestAssistant(
 				// Authorization: `Bearer ${token}`,
 				"Content-Type": "application/json",
 			},
-			body: JSON.stringify({ message }),
+			body: JSON.stringify({ message, history }),
 			signal: options.signal,
 			cache: "no-store",
 		});
