@@ -25,7 +25,7 @@ KrishiHaat helps buyers compare harvest dates, farm locations, and prices before
 - **Farmer tools** — Register as a farmer group, publish batches, update availability and dispatch status, and review orders by batch.
 - **Administration** — Manage user accounts and the crop catalog, oversee harvest batches, and review transaction activity.
 - **Marketplace statistics** — See participating farms, open batches, available kilograms, and districts represented by harvests with stock.
-- **Harvest Assistant preview** — Try suggested questions and preview a message locally. Gemini integration and AI-generated recommendations are pending.
+- **Harvest Assistant** — Signed-in users can ask in English or Bangla for real harvest batches based on crop, quantity, district and budget. Recommendations include server-calculated totals and batch links. Configure Gemini on the backend and set `NEXT_PUBLIC_SERVER_URL` on the client.
 
 ## Explore the application
 
@@ -33,7 +33,7 @@ KrishiHaat helps buyers compare harvest dates, farm locations, and prices before
 | --- | --- |
 | Marketplace | [Home](https://krishihaatbd.vercel.app/) · [Harvest batches](https://krishihaatbd.vercel.app/batches) |
 | Registration | [Buyer](https://krishihaatbd.vercel.app/register) · [Farmer group](https://krishihaatbd.vercel.app/register?accountType=operator) |
-| Harvest Assistant | [Chat preview](https://krishihaatbd.vercel.app/ai-assistant) |
+| Harvest Assistant | [Harvest Assistant](https://krishihaatbd.vercel.app/ai-assistant) |
 | Account | [Role-based dashboard](https://krishihaatbd.vercel.app/dashboard) |
 
 ## Architecture and npm packages
@@ -134,8 +134,13 @@ Open [localhost:3000](http://localhost:3000). To try the marketplace with your o
 | `npm run dev` | Start the development server |
 | `npm run lint` | Run ESLint |
 | `npx tsc --noEmit` | Check TypeScript without emitting files |
+| `node --test test/harvest-assistant.test.mjs` | Run Harvest Assistant request tests (Node 22.18+) |
 | `npm run build` | Build the production application |
 | `npm run start` | Serve the production build |
+
+## Verify the Harvest Assistant
+
+With a configured backend running, sign in as a buyer and open `/ai-assistant`. Ask for a real open batch with a quantity at or above its minimum and a budget that includes delivery. Confirm the total and batch detail link, then try a low-budget or unavailable crop question. Sign out and confirm the assistant asks you to sign in. The request tests mock the API and do not require a Gemini key.
 
 ## Author
 
