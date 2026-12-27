@@ -11,7 +11,7 @@ export type HarvestRecommendation = {
 };
 
 export type HarvestResult = {
-	status: "matches" | "no_matches" | "clarify" | "other";
+	status: "matches" | "no_matches" | "clarify" | "other" | "faq";
 	reply: string;
 	recommendations: HarvestRecommendation[];
 };
@@ -31,10 +31,15 @@ export class HarvestRequestError extends Error {
 	}
 }
 
-export function getHarvestAssistantUrl(serverUrl = process.env.NEXT_PUBLIC_SERVER_URL) {
+export function getHarvestAssistantUrl(
+	serverUrl = process.env.NEXT_PUBLIC_SERVER_URL,
+) {
 	const base = serverUrl?.trim().replace(/\/+$/, "");
 	if (!base) {
-		throw new HarvestRequestError("The Harvest Assistant is not configured yet.", "unavailable");
+		throw new HarvestRequestError(
+			"The Harvest Assistant is not configured yet.",
+			"unavailable",
+		);
 	}
 	return `${base.endsWith("/api") ? base : `${base}/api`}/ai/harvest-assistant`;
 }
@@ -57,7 +62,8 @@ function isRecommendation(value: unknown): value is HarvestRecommendation {
 		typeof value.district === "string" &&
 		typeof value.harvestDate === "string" &&
 		Number.isFinite(Date.parse(value.harvestDate)) &&
-		isNonnegativeNumber(value.quantityKg) && value.quantityKg > 0 &&
+		isNonnegativeNumber(value.quantityKg) &&
+		value.quantityKg > 0 &&
 		isNonnegativeNumber(value.pricePerKg) &&
 		isNonnegativeNumber(value.deliveryCharge) &&
 		isNonnegativeNumber(value.totalAmount)
@@ -67,34 +73,51 @@ function isRecommendation(value: unknown): value is HarvestRecommendation {
 function isHarvestResult(value: unknown): value is HarvestResult {
 	if (!isRecord(value)) return false;
 	return (
-		(value.status === "matches" || value.status === "no_matches" ||
-			value.status === "clarify" || value.status === "other") &&
-		typeof value.reply === "string" && value.reply.trim().length > 0 &&
-		Array.isArray(value.recommendations) && value.recommendations.length <= 3 &&
-		(value.status === "matches" ? value.recommendations.length > 0 : value.recommendations.length === 0) &&
+		(value.status === "matches" ||
+			value.status === "no_matches" ||
+			value.status === "clarify" ||
+			value.status === "other" ||
+			value.status === "faq") &&
+		typeof value.reply === "string" &&
+		value.reply.trim().length > 0 &&
+		Array.isArray(value.recommendations) &&
+		value.recommendations.length <= 3 &&
+		(value.status === "matches"
+			? value.recommendations.length > 0
+			: value.recommendations.length === 0) &&
 		value.recommendations.every(isRecommendation)
 	);
 }
 
 export async function requestHarvestAssistant(
 	question: string,
-	token: string,
-	options: { signal?: AbortSignal; serverUrl?: string; fetcher?: typeof fetch } = {},
+	// token: string,
+	options: {
+		signal?: AbortSignal;
+		serverUrl?: string;
+		fetcher?: typeof fetch;
+	} = {},
 ): Promise<HarvestResult> {
 	const message = question.trim();
 	if (!message || message.length > MAX_QUESTION_LENGTH) {
-		throw new HarvestRequestError("Enter a harvest question of 1–500 characters.", "invalid");
+		throw new HarvestRequestError(
+			"Enter a harvest question of 1–500 characters.",
+			"invalid",
+		);
 	}
-	if (!token) {
-		throw new HarvestRequestError("Please sign in to use the Harvest Assistant.", "sign-in");
-	}
+	// if (!token) {
+	// 	throw new HarvestRequestError(
+	// 		"Please sign in to use the Harvest Assistant.",
+	// 		"sign-in",
+	// 	);
+	// }
 	const url = getHarvestAssistantUrl(options.serverUrl);
 	let response: Response;
 	try {
 		response = await (options.fetcher ?? fetch)(url, {
 			method: "POST",
 			headers: {
-				Authorization: `Bearer ${token}`,
+				// Authorization: `Bearer ${token}`,
 				"Content-Type": "application/json",
 			},
 			body: JSON.stringify({ message }),
@@ -103,20 +126,39 @@ export async function requestHarvestAssistant(
 		});
 	} catch (error) {
 		if (options.signal?.aborted) throw error;
-		throw new HarvestRequestError("Couldn't connect to the Harvest Assistant. Please try again.", "unavailable");
+		throw new HarvestRequestError(
+			"Couldn't connect to the Harvest Assistant. Please try again.",
+			"unavailable",
+		);
 	}
-	if (response.status === 401 || response.status === 403) {
-		throw new HarvestRequestError("Please sign in again to use the Harvest Assistant.", "sign-in");
-	}
+	// if (response.status === 401 || response.status === 403) {
+	// 	throw new HarvestRequestError(
+	// 		"Please sign in again to use the Harvest Assistant.",
+	// 		"sign-in",
+	// 	);
+	// }
 	if (response.status === 429) {
-		throw new HarvestRequestError("Too many requests. Please wait a minute and try again.", "rate-limit");
+		throw new HarvestRequestError(
+			"Too many requests. Please wait a minute and try again.",
+			"rate-limit",
+		);
 	}
 	if (!response.ok) {
-		throw new HarvestRequestError("The Harvest Assistant is temporarily unavailable. Please try again.", "unavailable");
+		throw new HarvestRequestError(
+			"The Harvest Assistant is temporarily unavailable. Please try again.",
+			"unavailable",
+		);
 	}
 	const payload: unknown = await response.json().catch(() => null);
-	if (!isRecord(payload) || payload.success !== true || !isHarvestResult(payload.data)) {
-		throw new HarvestRequestError("We couldn't read the assistant's response. Please try again.", "unavailable");
+	if (
+		!isRecord(payload) ||
+		payload.success !== true ||
+		!isHarvestResult(payload.data)
+	) {
+		throw new HarvestRequestError(
+			"We couldn't read the assistant's response. Please try again.",
+			"unavailable",
+		);
 	}
 	return payload.data;
 }
