@@ -69,10 +69,7 @@ export interface BatchQueryParams {
 	district?: string;
 }
 
-export interface BatchOrder {
-	_id: string;
-	[key: string]: unknown;
-}
+export type BatchOrder = import("@/features/orders").Order;
 
 export interface OperatorStats {
 	totalBatches: number;
